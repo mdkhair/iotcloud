@@ -3,14 +3,12 @@
 
 const char* ssid = "your_SSID";
 const char* password = "your_PASSWORD";
-const char* mqttBroker = "broker.hivemq.com"; // Replace with your MQTT broker IP or hostname
+const char* mqttBroker = "broker.emqx.io"; // Replace with your MQTT broker IP or hostname
 const int mqttPort = 1883;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-const int ledPin = D4; // Change this to the GPIO pin where your LED is connected
-const char* ledTopic = "ledControl"; // Change this to your desired topic
 
 void reconnectMqttServer() {
   while (!client.connected()) {
@@ -19,7 +17,7 @@ void reconnectMqttServer() {
     clientId += String(random(0xffff), HEX);
     if (client.connect(clientId.c_str())) {
       Serial.println("connected");
-      client.subscribe(ledTopic);
+      client.subscribe();
     } else {
       Serial.print("failed, rc=");
       Serial.print(client.state());
@@ -35,20 +33,13 @@ void callback(char* topic, byte* payload, unsigned int length) {
     mqttData += (char)payload[i];
   }
 
-  if (String(topic) == ledTopic) {
+  if (String(topic) == ledTopic) 
+  {
     controlLED(mqttData);
   }
 }
 
-void controlLED(String payload) {
-  if (payload == "on") {
-    Serial.println("Turning ON the LED");
-    digitalWrite(ledPin, HIGH);
-  } else if (payload == "off") {
-    Serial.println("Turning OFF the LED");
-    digitalWrite(ledPin, LOW);
-  }
-}
+
 
 void setup() {
   Serial.begin(9600);
@@ -65,8 +56,6 @@ void setup() {
 
   client.setServer(mqttBroker, mqttPort); // Connect to MQTT broker using global broker details
   client.setCallback(callback);
-
-  pinMode(ledPin, OUTPUT);
 }
 
 void loop() {
