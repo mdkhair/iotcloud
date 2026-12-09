@@ -18,7 +18,7 @@ void callback(char* topic, byte* payload, unsigned int len) {
   }
   Serial.printf("[%s] %s\n", topic, msg.c_str());
 
-  if (String(topic) == "shpe3512/k1/led1") {
+  if (String(topic) == "led1") {
     if (msg == "ON") {
       digitalWrite(LED1, HIGH);
     } else {
@@ -32,7 +32,7 @@ void sambungMQTT() {
     Serial.print("Menyambung ke MQTT...");
     if (mqtt.connect("")) {
       Serial.println("Berjaya!");
-      mqtt.subscribe("shpe3512/k1/led1");
+      mqtt.subscribe("led1");
     } else {
       Serial.print("Gagal, kod=");
       Serial.print(mqtt.state());
